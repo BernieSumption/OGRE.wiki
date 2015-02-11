@@ -16,7 +16,7 @@ For my own purposes I'd like to make clients in ActionScript, JavaScript and .NE
 
 Right now, the OGRE server takes its data from Java objects in memory.
 
-OGRE's [[architectural_overview|architecture]] allows you to write plugins that expose any kind of data over OGRE, and I'd like to build a suite of commonly required data sources so that most users don't have to write a new one. It would be pretty cool to support:
+OGRE's [[architecture|architectural_overview]] allows you to write plugins that expose any kind of data over OGRE, and I'd like to build a suite of commonly required data sources so that most users don't have to write a new one. It would be pretty cool to support:
 
   * Any SQL database via JDBC or ADO.NET
   * Common ORM systems like Hibernate, and LINQ-to-SQL
