@@ -1,4 +1,4 @@
-This page is about what OGRE is now. For a look at what OGRE could be, check out [this blog post](http://berniesumption.com/software/2011/05/05/introducing-ogre/).
+This page is about what OGRE is now. For a look at what OGRE could be, check out [this blog post](http://blog.berniesumption.com/software/introducing-ogre/).
 
 The most important parts of OGRE are:
 
