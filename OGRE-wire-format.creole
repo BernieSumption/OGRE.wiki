@@ -1,0 +1,150 @@
+===== OGRE wire format =====
+
+The OGRE wire format is a binary format defined in terms of [[http://code.google.com/p/protobuf/|Google Protocol Buffers]].
+
+The wire format is closely tied to the [[OGRE protocol]]. In fact, if you understand both the OGRE protocol and Protocol Buffers message syntax, then all this will make sense to you.
+
+==== Envelope format ====
+
+Protocol buffers messages are not self-identifying of self-delimiting. This means that messages encoded in the ogre wire format must be delivered in an envelope that identifies what type of message is being delivered and how large it is.
+
+This is the default OGRE envelope format. It is optional - if a transport's underlying messaging system already provides an envelope format with these capabilities (and many do) then the OGRe envelope can be omitted.
+
+```
+0x4F4752457631     - 6 byte header ("OGREv1" in ASCII)
+byte               - payload type
+int32              - payload length as 32-bit big-endian integer
+payload            - response data, length defined by previous
+```
+
+The payload will be a protocol buffers message whose type is defined by the "payload type" byte as follows:
+
+  * 0x01 = ErrorMessage
+  * 0x02 = TypeDomainMessage
+  * 0x03 = GraphDataMessage
+
+==== Error response ====
+
+```java
+message ErrorMessage {
+  // error code e.g. "PERMISSION_DENIED"
+  required string errorCode = 1;
+  
+  // human-readable error message
+  required string message = 2;
+}
+```
+
+
+==== Type domain response ====
+
+```java
+package ogre;
+
+option java_package = "com.berniecode.ogre.wireformat";
+
+// maps onto the TypeDomain class
+message TypeDomainMessage {
+  required string typeDomainId = 1;
+  // the EntityType.entityTypeIndex property is derived from
+  // the position in this array
+  repeated EntityTypeMessage entityTypes = 2;
+}
+
+// maps onto the EntityType class
+message EntityTypeMessage {
+  required string name = 1;
+  // the Property.propertyIndex property is derived from the
+  // position in this array
+  repeated PropertyMessage properties = 2;
+}
+
+// maps onto the Property class
+message PropertyMessage {
+
+  required string name = 1;
+  required Type propertyType = 2;
+  required bool nullable = 3;
+  
+  // only required if propertyType == REFERENCE
+  optional uint32 referenceTypeIndex = 5;
+  
+  enum Type {
+    INT32     = 0;
+    INT64     = 1;
+    FLOAT     = 2;
+    DOUBLE    = 3;
+    STRING    = 4;
+    BYTES     = 5;
+    REFERENCE = 6;
+  }
+}
+```
+
+
+==== Graph data response ====
+
+```java
+package ogre;
+
+option java_package = "com.berniecode.ogre.wireformat";
+
+// these messages map onto the classes with similar names in the
+// com.berniecode.ogre.enginelib.shared package. This file only contains
+// comments to highlight unusual behaviour or requirements that aren't
+// obvious from the JavaDoc comments in those classes
+
+// GraphUpdateMessage maps onto com.berniecode.ogre.enginelib.shared.GraphUpdate
+message GraphUpdateMessage {
+  required string typeDomainId = 1;
+  required string objectGraphId = 2;
+  required int32 dataVersion = 3;
+  required int32 dataVersionScheme = 4;
+  // complete-style EntityValues creating new entities
+  repeated EntityValueMessage entityCreates = 5;
+  // diff-style EntityValues updating existing entities
+  repeated EntityValueMessage entityUpdates = 6;
+  repeated EntityDeleteMessage entityDeletes = 7;
+}
+
+// EntityValueMessage maps onto com.berniecode.ogre.enginelib.GraphUpdate
+
+// There are two flavours of validation for this message. "complete-style", and
+// "diff-style"
+// complete-style validation rules:
+//   1. There must be exactly one PropertyValue per Property in the associated
+//      EntityType. The position of the PropertyValue in the propertyValues
+//      array is interpreted as the propertyIndex
+//   2. Each PropertyValue must omit the optional propertyIndex field
+// diff-style validation rules:
+//     1. Each entry in the propertyValues array must have a value for the
+//        optional propertyIndex field
+message EntityValueMessage {
+
+  required int32 entityTypeIndex = 1;
+  required int64 entityId = 2;
+  repeated PropertyValueMessage propertyValues = 4;
+
+  message PropertyValueMessage {
+  
+    // set only for diff-stype EntityValueMessages
+    optional int32 propertyIndex = 1;
+
+    // exactly one of the following fields must be provided:
+    optional bool nullValue = 2;
+    optional int64 intValue = 3;
+    optional float floatValue = 4;
+    optional double doubleValue = 5;
+    optional string stringValue = 6;
+    optional bytes bytesValue = 7;
+    optional int64 idValue = 8;
+  }
+  
+}
+ 
+// EntityDeleteMessage maps onto com.berniecode.ogre.enginelib.EntityReference
+message EntityDeleteMessage {
+  required int32 entityTypeIndex = 1;
+  required int64 entityId = 2;
+}
+```
