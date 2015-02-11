@@ -74,7 +74,7 @@ snapshot: {
 The interpretation of the "entities" array should be clear now. The other fields need some explanation:
 
   * **typeDomainId:** an ID used to locate the type domain for this object graph. This is chosen by the programmer, and should be unique within the scope of an OGRE server to prevent clashes with other applications running on the same server. It is transmitted with each message, so should not be needlessly long.
-  * ** objectGraphId:** uniquely identifies the object graph. This is used to distinguish between object graphs when there are several of them with the same type domain. Again, it is transmitted with each message, so should not be needlessly long.
+  * **objectGraphId:** uniquely identifies the object graph. This is used to distinguish between object graphs when there are several of them with the same type domain. Again, it is transmitted with each message, so should not be needlessly long.
   * **dataVersion:** this number increments each time the object graph changes. If a client has a graph with dataVersion 7, the next update it receives must be numbered 8. If not, then the client must download the whole object graph again. After reaching the highest value that can be stored in a 32 bit integer (2147483647), the counter rolls over to the smallest 32 bit integer value (-2147483648) and continues incrementing from there.
   * **dataVersionScheme:** a unique identifier that changes every time the dataVersion resets. If the server restarts and loses it's internal state, it may have to start the dataVersion counting from 1 again. When a client receives an update with a different dataVersionScheme to the previous update, it must download a new copy of the object graph.
 
