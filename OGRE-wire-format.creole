@@ -1,8 +1,8 @@
 ===== OGRE wire format =====
 
-The OGRE wire format is a binary format defined in terms of [[http://code.google.com/p/protobuf/|Google Protocol Buffers]].
+The OGRE wire format is a binary format defined in terms of [Google Protocol Buffers](http://code.google.com/p/protobuf/).
 
-The wire format is closely tied to the [[OGRE protocol]]. In fact, if you understand both the OGRE protocol and Protocol Buffers message syntax, then all this will make sense to you.
+The wire format is closely tied to the [[OGRE protocol|OGRE white paper]]. In fact, if you understand both the OGRE protocol and Protocol Buffers message syntax, then all this will make sense to you.
 
 ==== Envelope format ====
 
