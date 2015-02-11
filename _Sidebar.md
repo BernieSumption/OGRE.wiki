@@ -3,9 +3,7 @@
   * [[Home]]
   * [[What is OGRE?]]
   * [[Why is OGRE?]]
-  * user documentation:
-    * [[Quick start]]
-    * [[Use cases]]
+  * [[Quick start]]
   * [[System documentation]]
     * [[OGRE white paper]]
     * [[Architectural overview]]
