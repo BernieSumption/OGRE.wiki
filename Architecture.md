@@ -1,0 +1,26 @@
+The OGRE architecture is a flexible way of building OGRE clients and servers, designed for high modularity and extensibility. Of course there's nothing to stop you from implementing a compatible client or server using any architecture you like. However, the architecture described in this document will be the architecture used for all the official clients and servers, making it easy to switch between languages.
+
+![OGRE Architecture diagram](https://github.com/BernieSumption/OGRE/blob/master/scratchpad/doc-images/ogre-paper-architecture.png)
+
+Running left to right, the key components of the OGRE system are:
+
+  * **master object graph:** a source of structured data. This can be virtually any typed data source, such as a an in-memory object graph or a SQL database.
+  * **[data source](http://ogre.berniecode.com/javadoc/index.html?com/berniecode/ogre/enginelib/DataSource.html):** converts the master object graph into OGRE's Entity Data Representation. Writing a new data source is not hard - a matter of implementing one interface with 3 methods.
+  * **server engine:** encodes the entity data provided by the server data adapter into the [[OGRE wire format]] for transfer over the two bridges.
+  * **[transport](https://github.com/BernieSumption/OGRE/blob/master/maven/ogre-xlanguage/src/main/java/com/berniecode/ogre/enginelib/ClientTransportAdapter.java):** a two-way messaging mechanism used for communication between the client and server. OGRE ships with a lightweight TCP transport, and it is relatively simple to write new transport adapters to integrate OGRE into any messaging system.
+  * **[client engine](https://github.com/BernieSumption/OGRE/blob/master/maven/ogre-xlanguage/src/main/java/com/berniecode/ogre/enginelib/ClientEngine.java):** requests a copy of the master object graph in the OGRE Entity Data Representation over the download bridge, then receives a stream of updates over the message bridge and applies them to its local representation to keep it in sync.
+  * **[client facade](https://github.com/BernieSumption/OGRE/blob/master/maven/ogre-engine/src/main/java/com/berniecode/ogre/client/ClientFacade.java):** converts the Entity Data Representation of the slave object graph into a more friendly representation for use by the client. Since the client engine is written in Java and automatically translated into the client language, one purpose of the client facade is to present the client engine in the client language's coding idioms and conventions.
+
+## Sorry, the client engine is *what?*
+
+Ah yes, the automatic language conversion. Since OGRE is designed to be a cross-language solution, OGRE clients and servers need to be written for every supported language. For my own requirements, I'd like to see servers in Java and C#, and clients in JavaScript, ActionScript, C# and Java. That's six software libraries just for me. One of the goals of OGRE is to "solve the problem of client/server data replication once and for all". Not "six times and for all". If I have to implement the same code twice on the server and four times on the client, then every feature request has to be implemented six times, every unit test written six times, every bug fixed six times. The more languages OGRE supports, the harder it is to develop.
+
+The standard approach to this problem is to write a good specification and a few reference implementations, then leave the community of open source developers to produce a range of compatible client libraries in numerous languages. Hey, [it worked for google](http://code.google.com/p/protobuf/wiki/ThirdPartyAddOns)!
+
+I'm trying an alternative experimental approach.
+
+The client engine is written in Java and automatically translated into other languages. This is actually a lot easier than it sounds - we don't need a general purpose converter, just a converter that works for OGRE. Pretty much all modern imperative languages have a core set of features like classes, objects, methods, variables, operators, conditionals and for/while loops that are semantically identical, but with a few minor syntactical differences. For example, Java methods are expressed "ReturnType methodName()" and ActionScript methods use "methodName():ReturnType". Converting from Java to ActionScript is therefore a simple matter of rewriting the source code to use the new syntax - it's not much harder than making a source code formatter.
+
+In order to permit this translation, the client and server engines are written in a simple subset of Java that avoids features that don't map well onto other languages, such as inner classes and reflection. This makes it ugly. The client facade takes this ugly cross-language library and wraps it in a beautiful facade that uses all the recommended coding guidelines of the host language.
+
+Honestly, I have no idea how well this will work. There's a chance that automated language translation will produce an unmaintainable mess full of obscure bugs and corner cases that can't be fixed directly because they exist in generated code that will be overwritten next time the Java source is updated. If this happens, I'll just fall back to the traditional approach of writing each client separately.
