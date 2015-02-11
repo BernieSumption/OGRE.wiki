@@ -4,7 +4,7 @@ Welcome to the OGRE wiki. This site explains how OGRE works, or you can [read ab
 
 ## Use cases
 
-OGRE does one thing and does it well: it provides a read-only copy of server-side data. OGRE don't provide no mechanism for modifying data on the server, or for sending instructions back to the server - there be other frameworks what can do that for ya.
+OGRE does one thing and does it well: it provides a read-only copy of server-side data. There are two envisaged use cases:
 
 ### Passive monitoring client
 
