@@ -11,8 +11,8 @@ OGRE does one thing and does it well: it provides a read-only copy of server-sid
 Your client needs to present a real-time view of a changing data set on the server, but has no controls to edit server-side data.
 
   - Add the OGRE library to your server build
-  - Configure a data source and transport - See the ''ServerMain'' class of the ''friendgraph-demo'' module for an example
-  - Create a client using the appropriate transport adapter - See the ''ClientMain'' class of the ''friendgraph-demo'' module for an example
+  - Configure a data source and transport - See the `ServerMain` class of the `friendgraph-demo` module for an example
+  - Create a client using the appropriate transport adapter - See the `ClientMain` class of the `friendgraph-demo` module for an example
 
 That's it. As the data changes on the server, update messages will be sent to the client, keeping the client engine in sync with the server.
 
