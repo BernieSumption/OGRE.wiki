@@ -2,6 +2,10 @@
 
 Welcome to the OGRE wiki. This site explains how OGRE works, or you can [read about the project vision on my blog](http://blog.berniesumption.com/software/introducing-ogre/).
 
+## Note
+
+This project dates back to 2010. It was my attempt to solve a particular problem in realtime web applications that has now been addressed by the [meteor framework's DDP protocol](https://www.meteor.com/ddp). I'm keeping this page here for historical interest.
+
 ## Use cases
 
 OGRE does one thing and does it well: it provides a read-only copy of server-side data. There are two envisaged use cases:
